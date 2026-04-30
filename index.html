@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BillPro - Professional Bill & Receipt Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* ============================================
+           DESIGN SYSTEM & CSS VARIABLES
+           ============================================ */
+        :root {
+            /* Colors */
+            --color-bg-light: #fafbfc;
+            --color-bg-dark: #0d1117;
+            --color-surface-light: #ffffff;
+            --color-surface-dark: #161b22;
+            --color-text-light: #0d1117;
+            --color-text-dark: #e6edf3;
+            --color-text-muted-light: #57606a;
+            --color-text-muted-dark: #8b949e;
+            
+            /* Accents */
+            --color-primary: #3b82f6;
+            --color-secondary: #8b5cf6;
+            --color-accent: #ec4899;
+            --color-success: #10b981;
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --gradient-secondary: linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
+            
+            /* Borders */
+            --color-border-light: #d0d7de;
+            --color-border-dark: #30363d;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.2);
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+
+            /* Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1.25rem;
+            --radius-xl: 2rem;
+
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* Theme */
+            --bg: var(--color-bg-light);
+            --surface: var(--color-surface-light);
+            --text: var(--color-text-light);
+            --text-muted: var(--color-text-muted-light);
+            --border: var(--color-border-light);
+        }
+
+        body.dark-theme {
+            --bg: var(--color-bg-dark);
+            --surface: var(--color-surface-dark);
+            --text: var(--color-text-dark);
+            --text-muted: var(--color-text-muted-dark);
+            --border: var(--color-border-dark);
+        }
+
+        /* ============================================
+           GLOBAL STYLES
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            transition: background-color var(--transition-base), color var(--transition-base);
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: var(--space-lg) var(--space-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: var(--space-lg);
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--border);
+            border: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            color: var(--text);
+            transition: all var(--transition-fast);
+            padding: var(--space-md);
+            border-radius: var(--radius-lg);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(20deg) scale(1.1);
+            background: var(--color-primary);
+            color: white;
+        }
+
+        /* ============================================
+           MAIN LAYOUT
+           ============================================ */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 70px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: var(--space-lg);
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-lg);
+        }
+
+        .bill-types {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .bill-type-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: left;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .bill-type-btn:hover {
+            background: var(--border);
+            color: var(--text);
+            transform: translateX(4px);
+        }
+
+        .bill-type-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            box-shadow: var(--shadow-md);
+        }
+
+        .bill-type-icon {
+            font-size: 1.1rem;
+            min-width: 24px;
+        }
+
+        /* ============================================
+           CONTENT AREA
+           ============================================ */
+        .content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            padding: var(--space-xl);
+            overflow: hidden;
+        }
+
+        /* ============================================
+           FORM PANEL
+           ============================================ */
+        .form-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+            animation: slideInLeft 0.8s ease-out 0.2s both;
+        }
+
+        .form-panel h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-lg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .form-section {
+            margin-bottom: var(--space-xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .form-section-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: var(--space-lg);
+            color: var(--color-primary);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg) var(--space-md) calc(var(--space-lg) + 32px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.03), rgba(139, 92, 246, 0.03));
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-md);
+        }
+
+        .items-table th {
+            background: var(--border);
+            padding: var(--space-md);
+            text-align: left;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.875rem;
+        }
+
+        .items-table td {
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .items-table input {
+            padding: var(--space-sm) var(--space-md);
+            margin: 0;
+        }
+
+        .add-item-btn {
+            background: var(--border);
+            border: 1px dashed var(--color-primary);
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            color: var(--color-primary);
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            width: 100%;
+            margin-top: var(--space-md);
+        }
+
+        .add-item-btn:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-md);
+            padding: 0.875rem 1.75rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            transform: translateY(-2px);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
+        }
+
+        /* ============================================
+           PREVIEW PANEL
+           ============================================ */
+        .preview-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+            animation: slideInRight 0.8s ease-out 0.2s both;
+        }
+
+        .preview-panel h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-lg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .bill-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: #000;
+            box-shadow: var(--shadow-lg);
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        .bill-header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            font-weight: 700;
+        }
+
+        .bill-title {
+            font-size: 1.5rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .bill-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            font-size: 0.9rem;
+        }
+
+        .bill-items {
+            margin-bottom: var(--space-lg);
+        }
+
+        .bill-items-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: var(--space-md);
+            font-weight: 700;
+            border-bottom: 1px solid #000;
+            padding-bottom: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .bill-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: var(--space-md);
+            padding: var(--space-sm) 0;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .bill-totals {
+            text-align: right;
+            border-top: 2px solid #000;
+            padding-top: var(--space-lg);
+            margin-top: var(--space-lg);
+        }
+
+        .bill-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+        }
+
+        .bill-total-amount {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: var(--space-md);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-container {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                height: auto;
+            }
+
+            .content {
+                padding: var(--space-lg) var(--space-md);
+                gap: var(--space-lg);
+            }
+
+            .form-panel, .preview-panel {
+                padding: var(--space-lg);
+            }
+
+            .bill-preview {
+                font-size: 0.8rem;
+                padding: var(--space-lg);
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           NOTIFICATIONS
+           ============================================ */
+        .notification {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--color-success);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg) var(--space-xl);
+            box-shadow: var(--shadow-xl);
+            animation: slideInRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+
+        /* ============================================
+           UTILITY CLASSES
+           ============================================ */
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .sidebar::-webkit-scrollbar,
+        .form-panel::-webkit-scrollbar,
+        .preview-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track,
+        .form-panel::-webkit-scrollbar-track,
+        .preview-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .form-panel::-webkit-scrollbar-thumb,
+        .preview-panel::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover,
+        .form-panel::-webkit-scrollbar-thumb:hover,
+        .preview-panel::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .bill-preview, .bill-preview * {
+                visibility: visible;
+            }
+            .bill-preview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-receipt"></i> BillPro
+        </div>
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-title">📋 Bill Types</div>
+            <div class="bill-types" id="billTypes"></div>
+        </aside>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Form Panel -->
+            <div class="form-panel">
+                <h2>
+                    <i class="fas fa-edit"></i>
+                    <span id="formTitle">Fuel Bill</span>
+                </h2>
+                <form id="billForm"></form>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel">
+                <h2>
+                    <i class="fas fa-eye"></i>
+                    Preview
+                </h2>
+                <div class="bill-preview" id="billPreview"></div>
+                <div class="btn-group" style="margin-top: var(--space-lg);">
+                    <button class="btn btn-primary" id="downloadBtn">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                    <button class="btn btn-secondary" id="printBtn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // ============================================
+        // BILL TYPES CONFIGURATION
+        // ============================================
+        const billTypes = [
+            {
+                id: 'fuel',
+                name: 'Fuel Bill',
+                icon: '⛽',
+                fields: ['shopName', 'address', 'billNumber', 'date', 'vehicleNumber', 'fuelType', 'quantity', 'pricePerUnit', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'salary',
+                name: 'Driver Salary',
+                icon: '🚗',
+                fields: ['companyName', 'address', 'billNumber', 'date', 'driverName', 'baseSalary', 'allowances', 'deductions', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'helper',
+                name: 'Daily Helper',
+                icon: '👷',
+                fields: ['companyName', 'address', 'billNumber', 'date', 'helperName', 'daysWorked', 'dailyRate', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'rent',
+                name: 'Rent Receipt',
+                icon: '🏠',
+                fields: ['landlordName', 'address', 'receiptNumber', 'date', 'tenantName', 'propertyAddress', 'rentAmount', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'book',
+                name: 'Book Invoice',
+                icon: '📚',
+                fields: ['storeName', 'address', 'invoiceNumber', 'date', 'items', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'internet',
+                name: 'Internet Invoice',
+                icon: '📡',
+                fields: ['providerName', 'address', 'invoiceNumber', 'date', 'customerName', 'planName', 'monthlyCharge', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'restaurant',
+                name: 'Restaurant Bill',
+                icon: '🍽️',
+                fields: ['restaurantName', 'address', 'billNumber', 'date', 'customerName', 'items', 'subtotal', 'tax', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'upi',
+                name: 'UPI Receipt',
+                icon: '💳',
+                fields: ['senderName', 'receiverName', 'upiId', 'transactionId', 'date', 'amount', 'notes']
+            },
+            {
+                id: 'ecommerce',
+                name: 'E-Com Invoice',
+                icon: '📦',
+                fields: ['storeName', 'address', 'invoiceNumber', 'date', 'customerName', 'items', 'subtotal', 'shipping', 'tax', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'grocery',
+                name: 'Grocery Bill',
+                icon: '🛒',
+                fields: ['storeName', 'address', 'billNumber', 'date', 'customerName', 'items', 'subtotal', 'tax', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'medical',
+                name: 'Medical Bill',
+                icon: '⚕️',
+                fields: ['hospitalName', 'address', 'billNumber', 'date', 'patientName', 'services', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'stationery',
+                name: 'Stationery Bill',
+                icon: '✏️',
+                fields: ['storeName', 'address', 'billNumber', 'date', 'customerName', 'items', 'subtotal', 'tax', 'totalAmount', 'paymentMode', 'notes']
+            },
+            {
+                id: 'cab',
+                name: 'Cab & Travel',
+                icon: '🚕',
+                fields: ['companyName', 'address', 'tripId', 'date', 'passengerName', 'pickupLocation', 'dropLocation', 'distance', 'ratePerKm', 'totalAmount', 'paymentMode', 'notes']
+            }
+        ];
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        const state = {
+            theme: localStorage.getItem('theme') || 'light',
+            selectedBillType: 'fuel',
+            formData: {},
+            items: []
+        };
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const themeToggle = document.getElementById('themeToggle');
+        const billTypesContainer = document.getElementById('billTypes');
+        const billForm = document.getElementById('billForm');
+        const formTitle = document.getElementById('formTitle');
+        const billPreview = document.getElementById('billPreview');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const printBtn = document.getElementById('printBtn');
+        const notificationContainer = document.getElementById('notificationContainer');
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+        function initTheme() {
+            if (state.theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeToggle.textContent = '☀️';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            state.theme = document.body.classList.contains('dark-theme') ? 'dark' : 'light';
+            themeToggle.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', state.theme);
+        });
+
+        // ============================================
+        // RENDER BILL TYPES
+        // ============================================
+        function renderBillTypes() {
+            billTypesContainer.innerHTML = billTypes.map(type => `
+                <button class="bill-type-btn ${type.id === state.selectedBillType ? 'active' : ''}" data-type="${type.id}">
+                    <span class="bill-type-icon">${type.icon}</span>
+                    <span>${type.name}</span>
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.bill-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.selectedBillType = btn.dataset.type;
+                    state.items = [];
+                    renderBillTypes();
+                    renderForm();
+                    updatePreview();
+                });
+            });
+        }
+
+        // ============================================
+        // RENDER FORM
+        // ============================================
+        function renderForm() {
+            const billType = billTypes.find(t => t.id === state.selectedBillType);
+            formTitle.textContent = billType.name;
+
+            let formHTML = '';
+
+            if (billType.id === 'fuel') {
+                formHTML = `
+                    <div class="form-section">
+                        <div class="form-section-title">Shop Information</div>
+                        <div class="form-group">
+                            <label>Shop Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-store input-icon"></i>
+                                <input type="text" class="form-input" data-field="shopName" placeholder="Enter shop name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt input-icon"></i>
+                                <textarea class="form-input" data-field="address" placeholder="Enter address"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Bill Details</div>
+                        <div class="form-group">
+                            <label>Bill Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input type="text" class="form-input" data-field="billNumber" placeholder="Bill #">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar input-icon"></i>
+                                <input type="date" class="form-input" data-field="date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Fuel Details</div>
+                        <div class="form-group">
+                            <label>Vehicle Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-car input-icon"></i>
+                                <input type="text" class="form-input" data-field="vehicleNumber" placeholder="Vehicle #">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Fuel Type</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-droplet input-icon"></i>
+                                <select class="form-input" data-field="fuelType">
+                                    <option>Petrol</option>
+                                    <option>Diesel</option>
+                                    <option>CNG</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity (Liters)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-flask input-icon"></i>
+                                <input type="number" class="form-input" data-field="quantity" placeholder="0" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Price Per Unit</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-rupee-sign input-icon"></i>
+                                <input type="number" class="form-input" data-field="pricePerUnit" placeholder="0" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Payment</div>
+                        <div class="form-group">
+                            <label>Payment Mode</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-wallet input-icon"></i>
+                                <select class="form-input" data-field="paymentMode">
+                                    <option>Cash</option>
+                                    <option>Card</option>
+                                    <option>UPI</option>
+                                    <option>Cheque</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-note-sticky input-icon"></i>
+                                <textarea class="form-input" data-field="notes" placeholder="Additional notes"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (billType.id === 'restaurant') {
+                formHTML = `
+                    <div class="form-section">
+                        <div class="form-section-title">Restaurant Information</div>
+                        <div class="form-group">
+                            <label>Restaurant Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-utensils input-icon"></i>
+                                <input type="text" class="form-input" data-field="restaurantName" placeholder="Restaurant name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt input-icon"></i>
+                                <textarea class="form-input" data-field="address" placeholder="Address"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Bill Details</div>
+                        <div class="form-group">
+                            <label>Bill Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input type="text" class="form-input" data-field="billNumber" placeholder="Bill #">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar input-icon"></i>
+                                <input type="date" class="form-input" data-field="date">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" class="form-input" data-field="customerName" placeholder="Customer name">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Items</div>
+                        <table class="items-table" id="itemsTable">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsBody"></tbody>
+                        </table>
+                        <button type="button" class="add-item-btn" id="addItemBtn">+ Add Item</button>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Totals</div>
+                        <div class="form-group">
+                            <label>Subtotal</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calculator input-icon"></i>
+                                <input type="number" class="form-input" data-field="subtotal" placeholder="0" step="0.01" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Tax (%)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-percent input-icon"></i>
+                                <input type="number" class="form-input" data-field="tax" placeholder="0" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Mode</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-wallet input-icon"></i>
+                                <select class="form-input" data-field="paymentMode">
+                                    <option>Cash</option>
+                                    <option>Card</option>
+                                    <option>UPI</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <button type="button" class="btn btn-primary" id="generateBtn">
+                            <i class="fas fa-check"></i> Generate Bill
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="resetBtn" style="margin-top: var(--space-md);">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Generic form for other bill types
+                formHTML = `
+                    <div class="form-section">
+                        <div class="form-section-title">General Information</div>
+                        <div class="form-group">
+                            <label>Organization Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-building input-icon"></i>
+                                <input type="text" class="form-input" data-field="organizationName" placeholder="Organization name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt input-icon"></i>
+                                <textarea class="form-input" data-field="address" placeholder="Address"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Bill/Receipt Details</div>
+                        <div class="form-group">
+                            <label>Bill/Receipt Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input type="text" class="form-input" data-field="billNumber" placeholder="Bill #">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar input-icon"></i>
+                                <input type="date" class="form-input" data-field="date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-section-title">Amount</div>
+                        <div class="form-group">
+                            <label>Total Amount</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-rupee-sign input-icon"></i>
+                                <input type="number" class="form-input" data-field="totalAmount" placeholder="0" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Mode</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-wallet input-icon"></i>
+                                <select class="form-input" data-field="paymentMode">
+                                    <option>Cash</option>
+                                    <option>Card</option>
+                                    <option>UPI</option>
+                                    <option>Cheque</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-note-sticky input-icon"></i>
+                                <textarea class="form-input" data-field="notes" placeholder="Additional notes"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <button type="button" class="btn btn-primary" id="generateBtn">
+                            <i class="fas fa-check"></i> Generate Bill
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="resetBtn" style="margin-top: var(--space-md);">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                `;
+            }
+
+            billForm.innerHTML = formHTML;
+
+            // Add event listeners
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.addEventListener('input', () => {
+                    state.formData[input.dataset.field] = input.value;
+                    updatePreview();
+                });
+                input.addEventListener('change', () => {
+                    state.formData[input.dataset.field] = input.value;
+                    updatePreview();
+                });
+            });
+
+            // Set today's date
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            const today = new Date().toISOString().split('T')[0];
+            dateInputs.forEach(input => input.value = today);
+
+            // Add item functionality
+            const addItemBtn = document.getElementById('addItemBtn');
+            if (addItemBtn) {
+                addItemBtn.addEventListener('click', addItem);
+                renderItems();
+            }
+
+            const generateBtn = document.getElementById('generateBtn');
+            if (generateBtn) {
+                generateBtn.addEventListener('click', updatePreview);
+            }
+
+            const resetBtn = document.getElementById('resetBtn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    state.formData = {};
+                    state.items = [];
+                    renderForm();
+                    updatePreview();
+                });
+            }
+        }
+
+        // ============================================
+        // ITEMS MANAGEMENT
+        // ============================================
+        function addItem() {
+            state.items.push({ name: '', quantity: 1, price: 0 });
+            renderItems();
+        }
+
+        function renderItems() {
+            const itemsBody = document.getElementById('itemsBody');
+            if (!itemsBody) return;
+
+            itemsBody.innerHTML = state.items.map((item, index) => `
+                <tr>
+                    <td><input type="text" value="${item.name}" placeholder="Item name" data-index="${index}" class="item-input" style="width: 100%; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-sm);"></td>
+                    <td><input type="number" value="${item.quantity}" placeholder="Qty" data-index="${index}" class="item-qty" style="width: 100%; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-sm);" step="1"></td>
+                    <td><input type="number" value="${item.price}" placeholder="Price" data-index="${index}" class="item-price" style="width: 100%; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-sm);" step="0.01"></td>
+                    <td style="font-weight: 700;">${(item.quantity * item.price).toFixed(2)}</td>
+                </tr>
+            `).join('');
+
+            document.querySelectorAll('.item-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    state.items[e.target.dataset.index].name = e.target.value;
+                    updatePreview();
+                });
+            });
+
+            document.querySelectorAll('.item-qty').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    state.items[e.target.dataset.index].quantity = parseFloat(e.target.value) || 0;
+                    renderItems();
+                    updatePreview();
+                });
+            });
+
+            document.querySelectorAll('.item-price').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    state.items[e.target.dataset.index].price = parseFloat(e.target.value) || 0;
+                    renderItems();
+                    updatePreview();
+                });
+            });
+        }
+
+        // ============================================
+        // UPDATE PREVIEW
+        // ============================================
+        function updatePreview() {
+            const billType = billTypes.find(t => t.id === state.selectedBillType);
+            let previewHTML = '';
+
+            if (state.selectedBillType === 'fuel') {
+                const shopName = state.formData.shopName || 'Fuel Station';
+                const quantity = parseFloat(state.formData.quantity) || 0;
+                const pricePerUnit = parseFloat(state.formData.pricePerUnit) || 0;
+                const totalAmount = (quantity * pricePerUnit).toFixed(2);
+
+                previewHTML = `
+                    <div class="bill-header">
+                        <div class="bill-title">${shopName}</div>
+                        <div>${state.formData.address || 'Address'}</div>
+                    </div>
+                    <div class="bill-info">
+                        <div>
+                            <strong>Bill #:</strong> ${state.formData.billNumber || 'N/A'}<br>
+                            <strong>Date:</strong> ${state.formData.date || 'N/A'}
+                        </div>
+                        <div>
+                            <strong>Vehicle:</strong> ${state.formData.vehicleNumber || 'N/A'}<br>
+                            <strong>Fuel Type:</strong> ${state.formData.fuelType || 'N/A'}
+                        </div>
+                    </div>
+                    <div class="bill-items">
+                        <div style="margin-bottom: var(--space-md);">
+                            <strong>Quantity:</strong> ${quantity} Liters<br>
+                            <strong>Rate:</strong> ₹${pricePerUnit.toFixed(2)}/Liter<br>
+                            <strong>Total:</strong> ₹${totalAmount}
+                        </div>
+                    </div>
+                    <div class="bill-totals">
+                        <div class="bill-total-row">
+                            <span>Payment Mode:</span>
+                            <span>${state.formData.paymentMode || 'N/A'}</span>
+                        </div>
+                        <div class="bill-total-amount">
+                            Total: ₹${totalAmount}
+                        </div>
+                    </div>
+                    ${state.formData.notes ? `<div style="margin-top: var(--space-lg); border-top: 1px solid #ccc; padding-top: var(--space-md); font-size: 0.85rem;">Note: ${state.formData.notes}</div>` : ''}
+                `;
+            } else if (state.selectedBillType === 'restaurant') {
+                const subtotal = state.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+                const tax = (subtotal * (parseFloat(state.formData.tax) || 0)) / 100;
+                const total = (subtotal + tax).toFixed(2);
+
+                previewHTML = `
+                    <div class="bill-header">
+                        <div class="bill-title">${state.formData.restaurantName || 'Restaurant'}</div>
+                        <div>${state.formData.address || 'Address'}</div>
+                    </div>
+                    <div class="bill-info">
+                        <div>
+                            <strong>Bill #:</strong> ${state.formData.billNumber || 'N/A'}<br>
+                            <strong>Date:</strong> ${state.formData.date || 'N/A'}
+                        </div>
+                        <div>
+                            <strong>Customer:</strong> ${state.formData.customerName || 'N/A'}
+                        </div>
+                    </div>
+                    <div class="bill-items">
+                        <div class="bill-items-header">
+                            <div>Item</div>
+                            <div>Qty</div>
+                            <div>Price</div>
+                            <div>Total</div>
+                        </div>
+                        ${state.items.map(item => `
+                            <div class="bill-item">
+                                <div>${item.name || '-'}</div>
+                                <div>${item.quantity}</div>
+                                <div>₹${item.price.toFixed(2)}</div>
+                                <div>₹${(item.quantity * item.price).toFixed(2)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bill-totals">
+                        <div class="bill-total-row">
+                            <span>Subtotal:</span>
+                            <span>₹${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="bill-total-row">
+                            <span>Tax (${state.formData.tax || 0}%):</span>
+                            <span>₹${tax.toFixed(2)}</span>
+                        </div>
+                        <div class="bill-total-row">
+                            <span>Payment Mode:</span>
+                            <span>${state.formData.paymentMode || 'N/A'}</span>
+                        </div>
+                        <div class="bill-total-amount">
+                            Total: ₹${total}
+                        </div>
+                    </div>
+                `;
+            } else {
+                previewHTML = `
+                    <div class="bill-header">
+                        <div class="bill-title">${state.formData.organizationName || billType.name}</div>
+                        <div>${state.formData.address || 'Address'}</div>
+                    </div>
+                    <div class="bill-info">
+                        <div>
+                            <strong>Bill #:</strong> ${state.formData.billNumber || 'N/A'}<br>
+                            <strong>Date:</strong> ${state.formData.date || 'N/A'}
+                        </div>
+                    </div>
+                    <div class="bill-totals">
+                        <div class="bill-total-row">
+                            <span>Payment Mode:</span>
+                            <span>${state.formData.paymentMode || 'N/A'}</span>
+                        </div>
+                        <div class="bill-total-amount">
+                            Total: ₹${(parseFloat(state.formData.totalAmount) || 0).toFixed(2)}
+                        </div>
+                    </div>
+                    ${state.formData.notes ? `<div style="margin-top: var(--space-lg); border-top: 1px solid #ccc; padding-top: var(--space-md); font-size: 0.85rem;">Note: ${state.formData.notes}</div>` : ''}
+                `;
+            }
+
+            billPreview.innerHTML = previewHTML;
+        }
+
+        // ============================================
+        // DOWNLOAD & PRINT
+        // ============================================
+        downloadBtn.addEventListener('click', async () => {
+            downloadBtn.classList.add('loading');
+            downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+            try {
+                const element = billPreview.cloneNode(true);
+                const opt = {
+                    margin: 10,
+                    filename: `bill-${state.selectedBillType}-${Date.now()}.pdf`,
+                    image: { type: 'png', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+                };
+
+                await html2pdf().set(opt).from(element).save();
+                showNotification('Bill downloaded successfully!', 'success');
+            } catch (error) {
+                showNotification('Error generating PDF', 'error');
+                console.error(error);
+            } finally {
+                downloadBtn.classList.remove('loading');
+                downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download PDF';
+            }
+        });
+
+        printBtn.addEventListener('click', () => {
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write(billPreview.innerHTML);
+            printWindow.document.close();
+            printWindow.print();
+        });
+
+        // ============================================
+        // NOTIFICATIONS
+        // ============================================
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            notificationContainer.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3500);
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        initTheme();
+        renderBillTypes();
+        renderForm();
+        updatePreview();
+
+        console.log('🧾 BillPro initialized successfully');
+    </script>
+</body>
+</html>
